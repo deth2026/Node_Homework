@@ -1,37 +1,68 @@
 import { db } from '../config/db.js';
+import { BaseModel } from './BaseModel.js';
 
-class UserModel {
+class UserModel extends BaseModel {
 
-  static async getAll() {
+  // GET ALL USERS
+  static async get() {
     const [rows] = await db.query('SELECT * FROM users');
     return rows;
   }
 
-
-  static async create(name) {
-    const [result] = await db.query(
-      'INSERT INTO users(name) VALUES(?)',
-      [name]
+  // FIND USER BY ID
+  static async find(id) {
+    const [rows] = await db.query(
+      'SELECT * FROM users WHERE id = ?',
+      [id]
     );
-    return { id: result.insertId, name };
+
+    return rows[0] || null;
   }
 
+  // CREATE USER
+  static async create(name) {
+    const [result] = await db.query(
+      'INSERT INTO users (name) VALUES (?)',
+      [name]
+    );
 
+    return {
+      id: result.insertId,
+      name
+    };
+  }
+
+  // UPDATE USER
   static async update(id, name) {
-    await db.query(
+    const [result] = await db.query(
       'UPDATE users SET name = ? WHERE id = ?',
       [name, id]
     );
-    return { id, name };
+
+    if (result.affectedRows === 0) {
+      return null;
+    }
+
+    return {
+      id,
+      name
+    };
   }
 
-  
+  // DELETE USER
   static async delete(id) {
-    await db.query(
+    const [result] = await db.query(
       'DELETE FROM users WHERE id = ?',
       [id]
     );
-    return { message: 'User deleted successfully' };
+
+    if (result.affectedRows === 0) {
+      return null;
+    }
+
+    return {
+      message: 'User deleted successfully'
+    };
   }
 }
 
